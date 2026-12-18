@@ -1,0 +1,239 @@
+% 深圳大学实验报告 —— 项目四：图文编码与检索
+% 编译方式：Overleaf + XeLaTeX
+\documentclass[a4paper,12pt]{article}
+
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setCJKmainfont{Noto Serif CJK SC}
+
+\usepackage{geometry}
+\geometry{left=0.85in, right=0.85in, top=0.8in, bottom=0.8in}
+
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{calc, positioning, arrows.meta}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{nosep, leftmargin=1.6em, itemsep=1pt, parsep=0pt}
+\setlength{\parskip}{2pt}
+\setlength{\floatsep}{5pt}
+\setlength{\textfloatsep}{5pt}
+\setlength{\intextsep}{5pt}
+
+\fancyhf{}
+
+\definecolor{codebg}{RGB}{248,248,251}
+\definecolor{codekw}{RGB}{0,82,150}
+\definecolor{codecom}{RGB}{0,120,80}
+\definecolor{codestr}{RGB}{160,55,20}
+\definecolor{gray65}{RGB}{105,105,105}
+
+\lstdefinestyle{pystyle}{
+    language=Python,
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{codekw}\bfseries,
+    commentstyle=\color{codecom}\itshape,
+    stringstyle=\color{codestr},
+    frame=lines, framesep=2pt, rulecolor=\color{gray65},
+    breaklines=true, breakatwhitespace=false,
+    showstringspaces=false,
+    columns=fullflexible, keepspaces=true,
+    aboveskip=3pt, belowskip=3pt,
+}
+\lstset{style=pystyle}
+
+\newcommand{\code}[1]{{\ttfamily\footnotesize #1}}
+
+\begin{document}
+\linespread{0.95}\selectfont
+
+% ============================================================
+% 封面页
+% ============================================================
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    \Huge{\textbf{深 \ 圳 \ 大 \ 学 \ 实 \ 验 \ 报 \ 告}}\\[1.5cm]
+
+    {\Large\textbf{课程名称}\quad\underline{\makebox[8cm][c]{Python程序设计}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{项目名称}}
+\underline{\makebox[8cm][c]{项目四 \ 图文编码与检索}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{学 \quad \quad 院}}
+\underline{\makebox[8cm][c]{人工智能学院}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{专 \quad \quad 业}}
+\underline{\makebox[8cm][c]{人工智能}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{指导教师}}
+\underline{\makebox[8cm][c]{樊超}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{报 \quad 告 \quad 人}}
+\underline{\makebox[3cm][c]{贾潘}}
+\hspace{0.5cm}
+\textbf{学号}
+\underline{\makebox[3cm][c]{2025681051}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{实验时间}}
+\underline{\makebox[8cm][c]{2026/12/18}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{提交时间}}
+\underline{\makebox[8cm][c]{2026/12/18}}}\\[1.5cm]
+
+    \vfill
+    \Large{\textbf{教务处制}}
+\end{titlepage}
+
+\newpage
+
+% ============================================================
+% 正文
+% ============================================================
+
+\section{任务与实现}
+
+本项目用 NumPy 完成真实 OpenCLIP ViT-B-32 的双塔推理与检索：图像经预处理后送入图像塔，文字经 BPE 变成 \code{[B,77]} 的 token ID 后送入文本塔，两塔各输出一个单位长度的 \code{[B,512]} 向量；用余弦分数排序实现文搜图与图搜文，并用对称对比损失衡量两塔输出的一致性。按学生版要求只填写三个模型文件里标记的步骤，预处理、检查入口、权重与参考数据保持原样，九组练习的结构如表~\ref{tab:todo}。
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{九组 TODO 与完成方式}
+\label{tab:todo}
+\begin{tabular}{@{}l l l p{7.6cm}@{}}
+\toprule
+\textbf{练习} & \textbf{文件} & \textbf{空位} & \textbf{内容与完成方式} \\
+\midrule
+01--02 & \code{image\_encoder.py} & 5 & Patch 分块、多头拆分 \\
+03--04 & \code{image\_encoder.py} & 19 & 注意力、Norm、MLP、两次残差 \\
+05--06 & \code{image\_encoder.py} & 10 & CLS、位置、输出头与单位化 \\
+07 & \code{text\_encoder.py} & 4 & 因果文本编码与 EOT 池化 \\
+08 & \code{clip.py} & 1 & 图文相似度 \\
+09 & \code{clip.py} & 6 & 对称 CLIP 目标函数 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textcolor{red}{我的实现：图像塔六组共 34 处空位复用项目一已完成的 \code{image\_encoder.py} 与随附 \code{helpers.py} 覆盖，这是学生版 README「复用已完成的 P1 图像编码器」与课件 \code{Reuse the Project 1 image encoder. Add a text encoder.} 指定的路径；其余 11 处由我逐行补全，并跑通全部检查。}覆盖后仍使用本包完整的 \code{openclip.npz}，P1 的仅图像权重不能替代它。
+
+\section{方法与关键实现}
+
+图~\ref{fig:towers} 给出两条编码链路与检索、损失的关系。图像塔 12 层、宽度 768、12 个头，不带 causal mask；文本塔 12 层、宽度 512、8 个头，必须带 causal mask 让每个位置只看前面的字。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+    iblk/.style={draw=black!55, rounded corners=2pt, minimum width=2.7cm,
+                 minimum height=0.85cm, fill=blue!8, align=center},
+    tblk/.style={draw=black!55, rounded corners=2pt, minimum width=2.7cm,
+                 minimum height=0.85cm, fill=green!12, align=center},
+    sblk/.style={draw=black!55, rounded corners=2pt, minimum width=2.7cm,
+                 minimum height=0.85cm, fill=violet!12, align=center},
+    arr2/.style={-{Latex[length=1.6mm]}, thick, black!60}]
+  \node[iblk] (i1) at (0,1.5)    {Image\\ \scriptsize [B,3,224,224]};
+  \node[iblk] (i2) at (3.5,1.5)  {ImageEncoder\\ \scriptsize reused P1, 01--06};
+  \node[iblk] (i3) at (7.0,1.5)  {image feature\\ \scriptsize [B,512]};
+  \node[tblk] (t1) at (0,0)      {Text (BPE)\\ \scriptsize [B,77]};
+  \node[tblk] (t2) at (3.5,0)    {TextEncoder\\ \scriptsize causal + EOT, 07};
+  \node[tblk] (t3) at (7.0,0)    {text feature\\ \scriptsize [B,512]};
+  \node[sblk] (s1) at (10.5,1.5) {similarity\\ \scriptsize [N,M], 08};
+  \node[sblk] (s2) at (10.5,0)   {contrastive\_loss\\ \scriptsize scalar, 09};
+  \draw[arr2] (i1) -- (i2);
+  \draw[arr2] (i2) -- (i3);
+  \draw[arr2] (t1) -- (t2);
+  \draw[arr2] (t2) -- (t3);
+  \draw[arr2] (i3) -- (s1);
+  \draw[arr2] (t3) .. controls (8.6,0) and (8.6,1.5) .. (s1);
+  \draw[arr2] (i3) .. controls (8.6,1.5) and (8.6,0) .. (s2);
+  \draw[arr2] (t3) -- (s2);
+  \node[font=\scriptsize, black!60] at (7.0,-0.85) {both towers use the full openclip.npz, no training};
+\end{tikzpicture}
+\caption{Two-tower encoding, similarity and contrastive objective; labels show the TODO groups}
+\label{fig:towers}
+\end{figure}
+
+\textcolor{red}{我补的 11 行核心代码如下。}文本塔按 \code{causal=True} 逐层调用共享的 \code{TransformerBlock}；EOT=49407 是最大 token ID，用布尔 \code{argmax} 取每行第一个 EOT 所在位置，再按行号切片池化；\code{text\_projection} 是 \code{[in,out]}，不能转置。
+
+\begin{lstlisting}[caption={11 处补全的核心实现}, label={lst:core}]
+for block in self.blocks:
+    x = block(x, causal=True)
+eot = np.argmax(tokens == 49407, axis=1)
+pooled = x[np.arange(x.shape[0]), eot]
+output = pooled @ self.projection
+
+return images @ transposed
+
+scores = self.similarity(images, texts)
+logits = scores * scale
+sums = np.exp(shifted).sum(axis=1)
+row_losses = [math.log(float(sums[i])) - float(shifted[i, i]) for i in range(len(sums))]
+losses.append(sum(row_losses) / len(row_losses))
+return sum(losses) / len(losses)
+\end{lstlisting}
+
+两塔输出都已是单位向量，所以 \code{similarity} 的 \code{images @ texts.T} 直接就是余弦分数，无需再除模长。\code{contrastive\_loss} 先把分数乘 \code{np.exp(logit\_scale)} 得到 \code{[B,B]} logits，正确配对在对角线上；对 \code{logits} 和 \code{logits.T} 两个方向各做一次「减行最大值 → 指数求和 → \code{math.log(sum)} 减去对角项」的交叉熵，再平均成 Python 标量。减最大值与 \code{math.log} 都是为了避免 \code{exp} 溢出。
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{主要维度变化}
+\label{tab:shapes}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+\textbf{环节} & \textbf{输入} & \textbf{输出} \\
+\midrule
+图像塔 & \code{[B,3,224,224]} & \code{[B,49,3072]} $\to$ \code{[B,50,768]} $\to$ \code{[B,512]} \\
+文本塔 & \code{[B,77]} & \code{[B,77,512]} $\to$ \code{[B,512]} $\to$ \code{[B,512]} \\
+\code{similarity} & \code{[N,512]}, \code{[M,512]} & \code{[N,M]} \\
+\code{contrastive\_loss} & \code{[B,B]} logits & Python 标量 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{结果与分析}
+
+在 Windows 11 / Python 3.14 / NumPy 下运行 \code{python -B test.py --check}，结果如表~\ref{tab:result}。图像与文本 embedding 与教师独立 FP32 参考一致（\code{rtol=5e-4}, \code{atol=5e-5}），十个精选检索案例全部命中；\code{test.py} 也明确说明十案例不代表完整数据集准确率。
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{\code{test.py --check} 检查结果}
+\label{tab:result}
+\begin{tabular}{@{}l l@{}}
+\toprule
+\textbf{检查项} & \textbf{结果} \\
+\midrule
+tokens 与预处理 & \code{assert\_array\_equal} PASS \\
+image/text embeddings & 与教师 FP32 参考 \code{assert\_allclose} PASS \\
+symmetric CLIP loss & $1.2921942248535493\times10^{-5}$，有限且非负 \\
+T2I-01 $\sim$ T2I-05 & 5/5 PASS \\
+I2T-01 $\sim$ I2T-05 & 5/5 PASS \\
+合计 & 10/10 curated examples, 10 candidates \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+调试时先确认 \code{helpers.py} 与 P1 版本字节一致，再覆盖图像塔，直接跑 \code{--check} 一次通过。三个容易出错的地方我逐一核对过：文本塔必须传 \code{causal=True}（图像塔是 \code{False}）；EOT 要取「第一个」而不是第 77 位，用户文字里也可能出现 49407；\code{visual.proj} 与 \code{text\_projection} 都是 \code{[in,out]}，加了 \code{.T} 会立刻在参考比对处失败。另外 \code{python -B test.py --text "a panda"} 返回熊猫图片，用该图片做 \code{--image} 查询返回 caption "A panda relaxing at the Chengdu Research Base of Giant Panda Breeding."，与课件示例一致。
+
+\section{提交信息}
+
+\begin{itemize}
+    \item \textbf{仓库}：\url{https://github.com/jiapanjbd/project4-multimodal-retrieval}（Public，\code{main} 分支）；表~\ref{tab:result} 的结果来自该版本代码；
+    \item \textbf{提交文件}：完成的 \code{image\_encoder.py}、\code{text\_encoder.py}、\code{clip.py}，简短 README、\code{check\_output.txt} 与本报告；584.6 MB 权重、\code{data.csv} 与 \code{demo\_data/} 按要求不重复提交；
+    \item \textbf{运行环境与参数}：Windows 11 / Python 3.14 / NumPy / Pillow；图像塔 12 层 width 768、12 头，文本塔 12 层 width 512、8 头，输出 512 维，全程 float32；
+    \item \textbf{复现命令}：\code{python -B test.py --check}、\code{python -B test.py --text "a panda"}、\code{python -B test.py --image <path>}；
+    \item \textcolor{red}{\textbf{本人贡献}：复用项目一图像编码器，独立完成 TODO-07 至 TODO-09 共 11 处补全、检查复现与报告整理；实现依据为课程讲义、学生版 README 与 \code{test.py} 校验工具。}
+    \item \textbf{局限与改进}：本实现只做前向推理与目标函数计算，不含训练；校验基于随附的十个精选案例，后续可补充更多批量组合与查询文字的测试。
+\end{itemize}
+
+\end{document}
